@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hartwell &amp; Vane — Private Banking</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="#/"><span class="mark">H</span><span>Hartwell <i>&amp;</i> Vane</span></a>
+    <nav id="nav" aria-label="Main navigation"></nav>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <footer class="foot">
+    <span>Hartwell &amp; Vane Private Bank · Registered office: 14 Saint Anselm Row</span>
+    <span>Deposits protected up to the statutory limit.</span>
+  </footer>
+  <script>window.API_BASE = {{ api_url|tojson }} || (location.protocol + '//' + location.hostname + ':9001');</script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "hartwell-api",
+  "version": "2.4.1",
+  "private": true,
+  "main": "src/server.js",
+  "dependencies": {
+    "express": "^4.21.2",
+    "ioredis": "^5.4.1",
+    "pg": "^8.13.1"
+  }
+}

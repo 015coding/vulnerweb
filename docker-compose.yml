@@ -1,0 +1,108 @@
+# Intentionally vulnerable banking lab. Run only on a host you control.
+# Only `web` and `api` publish ports. Everything else is backend-only.
+name: hardbank
+
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *hardening
+    build: ./web
+    environment:
+      BUILD_TOKEN: ${BUILD_TOKEN}
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-}
+      LOG_PATH: /logs/requests.jsonl
+    ports: ["${BIND_ADDR:-0.0.0.0}:${WEB_PORT:-9000}:8000"]
+    volumes: ["./logs:/logs"]
+    tmpfs: [/tmp]
+    networks: [edge]
+
+  api:
+    <<: *hardening
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://bank:${DB_PASSWORD}@db:5432/bank
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      BRANCH_CODE: ${BRANCH_CODE}
+      BADGE_ID: ${BADGE_ID}
+      LOG_PATH: /logs/requests.jsonl
+    ports: ["${BIND_ADDR:-0.0.0.0}:${API_PORT:-9001}:3000"]
+    volumes: ["./logs:/logs"]
+    tmpfs:
+      - /tmp
+      - /srv/keys:uid=1000,gid=1000,mode=0700
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    networks: [edge, backend]
+
+  internal:
+    <<: *hardening
+    build: ./internal
+    environment:
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      VAULT_MANIFEST: ${VAULT_MANIFEST}
+      LOG_PATH: /logs/requests.jsonl
+    volumes:
+      - "./logs:/logs"
+      - "vault:/srv/vault:ro"
+    tmpfs: [/tmp]
+    depends_on:
+      seal: {condition: service_completed_successfully}
+    networks: [backend]
+
+  seal:
+    image: alpine:3.20
+    environment: {SEAL_TOKEN: "${SEAL_TOKEN}"}
+    command: ["sh", "-c", "echo \"$$SEAL_TOKEN\" > /vault/ledger_seal.txt && chmod 644 /vault/ledger_seal.txt"]
+    volumes: ["vault:/vault"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+    networks: [backend]
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bank
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: bank
+      OPS_ACCT: ${OPS_ACCT}
+      BRANCH_CODE: ${BRANCH_CODE}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      BADGE_ID: ${BADGE_ID}
+    volumes:
+      - "dbdata:/var/lib/postgresql/data"
+      - "./db/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bank -d bank"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    networks: [backend]
+
+networks:
+  edge:
+    ipam: {config: [{subnet: 172.31.77.0/24}]}
+  backend:
+    internal: true
+
+volumes:
+  dbdata:
+  vault:
