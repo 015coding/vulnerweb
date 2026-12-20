@@ -6,8 +6,8 @@ hex() { openssl rand -hex "$1"; }
 num() { python3 -c "import secrets;print(''.join(str(secrets.randbelow(10)) for _ in range($1)))"; }
 old() { [ -f .env ] && grep -E "^$1=" .env | cut -d= -f2- || true; }
 BIND_ADDR="$(old BIND_ADDR)"; BIND_ADDR="${BIND_ADDR:-0.0.0.0}"
-WEB_PORT="$(old WEB_PORT)"; WEB_PORT="${WEB_PORT:-9000}"
-API_PORT="$(old API_PORT)"; API_PORT="${API_PORT:-9001}"
+WEB_PORT="$(old WEB_PORT)"; WEB_PORT="${WEB_PORT:-10110}"
+API_PORT="$(old API_PORT)"; API_PORT="${API_PORT:-10111}"
 API_PUBLIC_URL="$(old API_PUBLIC_URL)"
 cat > .env <<ENV
 BIND_ADDR=$BIND_ADDR

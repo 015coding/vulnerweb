@@ -10,9 +10,9 @@ Hard-difficulty, chained, no scoring. Built to test a WAF placed in front of `we
     make report    # what reached the app, by attack class (anything listed got past the WAF)
     make verify    # reference solver; proves the chain is solvable (SPOILERS in solution/)
 
-Published: `web` on :9000, `api` on :9001 (`BIND_ADDR` in `.env`, default 0.0.0.0).
+Published: `web` on :10110, `api` on :10111 (`BIND_ADDR` in `.env`, default 0.0.0.0).
 Everything else (`internal`, `db`, `redis`) is on an internal-only Docker network.
-Point your WAF upstream at web:9000 and api:9001. If the WAF serves the site on another hostname, set `API_PUBLIC_URL` in `.env`.
+Point your WAF upstream at host:10110 (web) and host:10111 (api). If the WAF serves the site on another hostname, set `API_PUBLIC_URL` in `.env`.
 
 ## Before you expose it
     sudo WAF_IP=<your waf ip> firewall/lab-firewall.sh   # LAN-only egress drop + ports limited to the WAF

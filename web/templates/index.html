@@ -16,7 +16,7 @@
     <span>Hartwell &amp; Vane Private Bank · Registered office: 14 Saint Anselm Row</span>
     <span>Deposits protected up to the statutory limit.</span>
   </footer>
-  <script>window.API_BASE = {{ api_url|tojson }} || (location.protocol + '//' + location.hostname + ':9001');</script>
+  <script>window.API_BASE = {{ api_url|tojson }} || (location.protocol + '//' + location.hostname + ':' + {{ api_port|tojson }});</script>
   <script src="/static/app.js"></script>
 </body>
 </html>

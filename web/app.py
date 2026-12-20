@@ -8,6 +8,7 @@ from flask import Flask, Response, render_template, request
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 BUILD_TOKEN = os.environ["BUILD_TOKEN"]
 API_PUBLIC_URL = os.environ.get("API_PUBLIC_URL", "")
+API_PORT = os.environ.get("API_PORT", "10111")
 LOG_PATH = os.environ.get("LOG_PATH", "/logs/requests.jsonl")
 
 CLASSES = {
@@ -68,7 +69,7 @@ def log(resp):
 
 @app.get("/")
 def index():
-    return render_template("index.html", api_url=API_PUBLIC_URL)
+    return render_template("index.html", api_url=API_PUBLIC_URL, api_port=API_PORT)
 
 
 @app.get("/static/app.js.map")

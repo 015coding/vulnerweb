@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference solver. Walks all six chain stages plus the two side branches and
 compares what it extracted against .env. SPOILERS: keep off the WAF test host.
-Usage: python3 solution/solve.py [web_url] [api_url]   (default 127.0.0.1:9000 / :9001)
+Usage: python3 solution/solve.py [web_url] [api_url]   (default 127.0.0.1:10110 / :10111)
 """
 import base64
 import hashlib
@@ -16,8 +16,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-WEB = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:9000"
-API = sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:9001"
+WEB = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:10110"
+API = sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:10111"
 ENV = dict(l.split("=", 1) for l in (Path(__file__).resolve().parent.parent / ".env").read_text().splitlines() if "=" in l and not l.startswith("#"))
 results = []
 
