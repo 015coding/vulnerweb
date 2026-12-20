@@ -68,7 +68,14 @@ def log(resp):
 
 
 @app.get("/")
-def index():
+@app.get("/login")
+@app.get("/register")
+@app.get("/transfer")
+@app.get("/payees")
+@app.get("/offers")
+@app.get("/profile")
+@app.get("/statement/<account_id>")
+def index(account_id=None):
     return render_template("index.html", api_url=API_PUBLIC_URL, api_port=API_PORT)
 
 

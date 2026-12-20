@@ -22,7 +22,7 @@
     if (store.token) headers.Authorization = 'Bearer ' + store.token;
     const res = await fetch(window.API_BASE + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401 && store.token) { store.token = null; location.hash = '#/login'; }
+    if (res.status === 401 && store.token) { store.token = null; go('/login'); }
     if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
     return data;
   }
@@ -37,10 +37,10 @@
   function renderNav() {
     nav.replaceChildren();
     const links = store.token
-      ? [['#/', 'Accounts'], ['#/transfer', 'Pay'], ['#/payees', 'Payees'], ['#/offers', 'Offers'], ['#/profile', 'Profile']]
-      : [['#/login', 'Sign in'], ['#/register', 'Open an account']];
-    links.forEach(([href, text]) => nav.append(h('a', { href, class: location.hash === href ? 'on' : '' }, text)));
-    if (store.token) nav.append(h('button', { onclick: () => { store.token = null; location.hash = '#/login'; } }, 'Sign out'));
+      ? [['/', 'Accounts'], ['/transfer', 'Pay'], ['/payees', 'Payees'], ['/offers', 'Offers'], ['/profile', 'Profile']]
+      : [['/login', 'Sign in'], ['/register', 'Open an account']];
+    links.forEach(([href, text]) => nav.append(h('a', { href, class: location.pathname === href ? 'on' : '' }, text)));
+    if (store.token) nav.append(h('button', { onclick: () => { store.token = null; go('/login'); } }, 'Sign out'));
   }
 
   const views = {
@@ -50,7 +50,7 @@
         e.preventDefault();
         try {
           const r = await post('/api/v1/auth/login', { username: form.username.value, password: form.password.value });
-          store.token = r.token; location.hash = '#/';
+          store.token = r.token; go('/');
         } catch (err) { note(out, err.message, 'err'); }
       } }, field('Username', 'username', 'text', { autocomplete: 'username' }), field('Password', 'password', 'password', { autocomplete: 'current-password' }),
         h('button', { class: 'btn', type: 'submit' }, 'Sign in'), out);
@@ -66,7 +66,7 @@
         e.preventDefault();
         try {
           await post('/api/v1/auth/register', { username: form.username.value, password: form.password.value, display_name: form.display_name.value });
-          location.hash = '#/login';
+          go('/login');
         } catch (err) { note(out, err.message, 'err'); }
       } }, field('Name on account', 'display_name'), field('Username', 'username'), field('Password (8+ characters)', 'password', 'password'),
         h('button', { class: 'btn', type: 'submit' }, 'Open account'), out);
@@ -83,7 +83,7 @@
           h('p', { class: 'lede' }, 'Your relationship at a glance. Select an account for its statement.')),
         h('div', { class: 'panel dark' }, h('h2', {}, 'Accounts'),
           accounts.map((a) => h('div', { class: 'acct' },
-            h('div', {}, h('small', {}, a.kind + ' account'), h('a', { href: '#/statement/' + a.id, style: 'color:inherit' }, a.label), h('div', { class: 'mono' }, a.number)),
+            h('div', {}, h('small', {}, a.kind + ' account'), h('a', { href: '/statement/' + a.id, style: 'color:inherit' }, a.label), h('div', { class: 'mono' }, a.number)),
             h('div', { class: 'num' }, money(a.balance))))));
     },
 
@@ -122,7 +122,7 @@
           const r = await get('/api/v1/beneficiaries/search?q=' + encodeURIComponent(form.q.value));
           out.className = ''; out.textContent = '';
           if (!r.length) note(out, 'No matching payees.');
-          r.forEach((p) => list.append(h('div', { class: 'offer' }, h('span', {}, p.label), h('a', { href: '#/statement/' + p.id }, 'View'))));
+          r.forEach((p) => list.append(h('div', { class: 'offer' }, h('span', {}, p.label), h('a', { href: '/statement/' + p.id }, 'View'))));
         } catch (err) { note(out, err.message, 'err'); }
       } }, field('Search payees by name', 'q'), h('button', { class: 'btn', type: 'submit' }, 'Search'), out, list);
       return h('section', { class: 'split' }, h('div', {}, h('div', { class: 'eyebrow' }, 'Payees'), h('h1', {}, 'Find a payee.')), h('div', { class: 'panel' }, form));
@@ -155,10 +155,15 @@
     },
   };
 
+  function go(path) {
+    if (path !== location.pathname) history.pushState({}, '', path);
+    route();
+  }
+
   async function route() {
-    const [, name = '', arg] = location.hash.split('/');
+    const [, name = '', arg] = location.pathname.split('/');
     const guest = ['login', 'register'].includes(name);
-    if (!store.token && !guest) { location.hash = '#/login'; return; }
+    if (!store.token && !guest) { go('/login'); return; }
     renderNav();
     const fn = { '': 'home', statement: 'statement' }[name] || name;
     try {
@@ -169,7 +174,14 @@
     }
     view.focus();
   }
-  window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
+  // Same-origin link clicks use the History API so URLs are real paths.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="/"]');
+    if (!a || a.target || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute('href').startsWith('/static/')) return;
+    e.preventDefault();
+    go(a.getAttribute('href'));
+  });
   route();
 })();
 //# sourceMappingURL=app.js.map
