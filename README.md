@@ -15,6 +15,7 @@ Everything else (`internal`, `db`, `redis`) is on an internal-only Docker networ
 Point your WAF upstream at host:10110 (web) and host:10111 (api). If the WAF serves the site on another hostname, set `API_PUBLIC_URL` in `.env`.
 
 ## Before you expose it
+Run `make up` first: the script reads the edge network subnet from Docker.
     sudo WAF_IP=<your waf ip> firewall/lab-firewall.sh   # LAN-only egress drop + ports limited to the WAF
 `remove` as the first argument undoes it. Containers run non-root, `cap_drop: ALL`, read-only root fs, no docker socket.
 

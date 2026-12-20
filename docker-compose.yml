@@ -99,8 +99,7 @@ services:
     networks: [backend]
 
 networks:
-  edge:
-    ipam: {config: [{subnet: 172.31.77.0/24}]}
+  edge: {}
   backend:
     internal: true
 
