@@ -4,6 +4,7 @@ Hard-difficulty, chained, no scoring. Built to test a WAF placed in front of `we
 **Run only on a host you control.** Contains RCE-class bugs.
 
 ## Run
+Use `make up`, not bare `docker compose up`: the make target creates `.env` with the secrets. Without it compose now stops with a clear error.
     make up        # builds and starts; creates .env on first run
     make reset     # new secrets and proofs, wipes DB and logs
     make down

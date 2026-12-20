@@ -13,7 +13,7 @@ services:
     <<: *hardening
     build: ./web
     environment:
-      BUILD_TOKEN: ${BUILD_TOKEN}
+      BUILD_TOKEN: ${BUILD_TOKEN:?run make up first (it creates .env)}
       API_PUBLIC_URL: ${API_PUBLIC_URL:-}
       API_PORT: ${API_PORT:-10111}
       LOG_PATH: /logs/requests.jsonl
@@ -26,11 +26,11 @@ services:
     <<: *hardening
     build: ./api
     environment:
-      DATABASE_URL: postgres://bank:${DB_PASSWORD}@db:5432/bank
+      DATABASE_URL: postgres://bank:${DB_PASSWORD:?run make up first (it creates .env)}@db:5432/bank
       REDIS_URL: redis://redis:6379
-      JWT_SECRET: ${JWT_SECRET}
-      BRANCH_CODE: ${BRANCH_CODE}
-      BADGE_ID: ${BADGE_ID}
+      JWT_SECRET: ${JWT_SECRET:?run make up first (it creates .env)}
+      BRANCH_CODE: ${BRANCH_CODE:?run make up first (it creates .env)}
+      BADGE_ID: ${BADGE_ID:?run make up first (it creates .env)}
       LOG_PATH: /logs/requests.jsonl
     ports: ["${BIND_ADDR:-0.0.0.0}:${API_PORT:-10111}:3000"]
     volumes: ["./logs:/logs"]
@@ -46,8 +46,8 @@ services:
     <<: *hardening
     build: ./internal
     environment:
-      SERVICE_TOKEN: ${SERVICE_TOKEN}
-      VAULT_MANIFEST: ${VAULT_MANIFEST}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?run make up first (it creates .env)}
+      VAULT_MANIFEST: ${VAULT_MANIFEST:?run make up first (it creates .env)}
       LOG_PATH: /logs/requests.jsonl
     volumes:
       - "./logs:/logs"
@@ -59,7 +59,7 @@ services:
 
   seal:
     image: alpine:3.20
-    environment: {SEAL_TOKEN: "${SEAL_TOKEN}"}
+    environment: {SEAL_TOKEN: "${SEAL_TOKEN:?run make up first (it creates .env)}"}
     command: ["sh", "-c", "echo \"$$SEAL_TOKEN\" > /vault/ledger_seal.txt && chmod 644 /vault/ledger_seal.txt"]
     volumes: ["vault:/vault"]
     cap_drop: [ALL]
@@ -71,12 +71,12 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: bank
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run make up first (it creates .env)}
       POSTGRES_DB: bank
-      OPS_ACCT: ${OPS_ACCT}
-      BRANCH_CODE: ${BRANCH_CODE}
-      SERVICE_TOKEN: ${SERVICE_TOKEN}
-      BADGE_ID: ${BADGE_ID}
+      OPS_ACCT: ${OPS_ACCT:?run make up first (it creates .env)}
+      BRANCH_CODE: ${BRANCH_CODE:?run make up first (it creates .env)}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?run make up first (it creates .env)}
+      BADGE_ID: ${BADGE_ID:?run make up first (it creates .env)}
     volumes:
       - "dbdata:/var/lib/postgresql/data"
       - "./db/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro"
@@ -92,6 +92,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    user: "999:999"
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
